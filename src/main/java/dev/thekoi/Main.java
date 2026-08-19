@@ -1,5 +1,6 @@
 package dev.thekoi;
 
+import io.github.cdimascio.dotenv.Dotenv;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.interactions.IntegrationType;
@@ -13,42 +14,42 @@ import java.util.List;
 
 public class Main {
 
-    // Config
-    private static final String botToken = "MTUzOTMzNjk2NzQyMTE2NTU5OA.GFERXa.pXvogMh0peneI_oenJ64VQ0j5Yuh7XSB6JhhLk";
-    public static final String outputFolder = "files";
-
     // Variables
-    private static JDA jda;
+    private static final Dotenv dotenv = Dotenv.load();
+
+    // Config
+    private static final String botToken = getEnv("BOT_TOKEN");
+    public static final String outputFolder = getEnv("OUTPUT_FOLDER");
 
     // Runner
-    static void main() {
-        try {
-            jda = JDABuilder.createDefault(botToken)
-                    .addEventListeners(new Listener())
-                    .enableIntents(List.of(GatewayIntent.DIRECT_MESSAGES, GatewayIntent.MESSAGE_CONTENT))
-                    .build().awaitReady();
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+    static void main() throws InterruptedException {
+        // Creates jwt entity
+        JDA jda = JDABuilder.createDefault(botToken)
+                .addEventListeners(new Listener())
+                .enableIntents(List.of(GatewayIntent.DIRECT_MESSAGES, GatewayIntent.MESSAGE_CONTENT))
+                .build();
+
+        // Awaits
+        jda.awaitReady();
 
         // Register commands
         jda.updateCommands()
                 .addCommands(
                         Commands.context(Command.Type.MESSAGE, "Download all files")
                                 .setIntegrationTypes(IntegrationType.USER_INSTALL)
-                                .setContexts( InteractionContextType.GUILD, InteractionContextType.BOT_DM, InteractionContextType.PRIVATE_CHANNEL)
+                                .setContexts(InteractionContextType.GUILD, InteractionContextType.BOT_DM, InteractionContextType.PRIVATE_CHANNEL)
                 )
                 .queue();
-    }
-
-    // Getter
-    public static JDA getJda() {
-        return jda;
     }
 
     // Easy error reply
     public static void easyErrorReply(int code, String message, IReplyCallback event) {
         event.reply(String.format("`%s` - %s", code, message)).setEphemeral(true).queue();
+    }
+
+    // Gets key from environment
+    public static String getEnv(String key) {
+        return dotenv.get(key);
     }
 
 }
