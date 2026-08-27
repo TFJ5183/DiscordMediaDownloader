@@ -36,19 +36,13 @@ public class Listener extends ListenerAdapter {
         // Files found message
         event.deferReply().setEphemeral(true).queue();
 
-        // If one failed
-        AtomicInteger failed = new AtomicInteger();
-
         // Downloads each file
         for (Message.Attachment attachment : attachments) {
             attachment.getProxy().downloadToPath(getPath(attachment)).thenAccept(path -> LOG.info("Done writing file with {} bytes to \"{}\"", attachment.getSize(), path));
         }
 
         // Done message
-        event.getHook().sendMessage(failed.get() == 0 ?
-                ("Done downloading " + attachments.size() + " file" + withS(attachments.size())) :
-                ("Downloaded " + attachments.size() + " File" + withS(attachments.size()) + "; " + failed.get() + " failed")
-        ).setEphemeral(true).queue();
+        event.getHook().sendMessage("Done downloading " + attachments.size() + " file" + withS(attachments.size())).setEphemeral(true).queue();
     }
 
     // Adds s if necessary
